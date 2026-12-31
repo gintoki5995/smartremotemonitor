@@ -1,3 +1,31 @@
+# MyRemote
+
+MyRemote is a remote desktop app for Windows and Android. It is a **modified version of
+[RustDesk](https://github.com/rustdesk/rustdesk)** 1.5.5 and is not affiliated with or endorsed by RustDesk or
+Purslane Tech Pte. Ltd.
+
+- **License:** [AGPL-3.0](LICENCE), the same as RustDesk. If you distribute a build, or let people use a modified
+  version over a network, you must offer them its complete source.
+- **Changed since December 31, 2026:** name, icons and app IDs; our own default server instead of RustDesk's;
+  no update checks against RustDesk; account login hidden; installer license text.
+  The exact changes are in the git history on top of the RustDesk 1.5.5 tag.
+- **Source of the shared library:** `libs/hbb_common`, a fork of
+  [rustdesk/hbb_common](https://github.com/rustdesk/hbb_common).
+- **Privacy:** [PRIVACY.md](PRIVACY.md)
+
+## Release build
+
+Set the repository variables `MYREMOTE_SERVER` (host name of your ID server) and `MYREMOTE_KEY` (content of its
+`id_ed25519.pub`), then push a version tag such as `1.5.5-1`. The build stops if either is missing.
+For Android, add the `ANDROID_SIGNING_KEY`, `ANDROID_ALIAS`, `ANDROID_KEY_STORE_PASSWORD` and
+`ANDROID_KEY_PASSWORD` secrets; without them each build is signed with a throwaway key and cannot be updated in place.
+
+To change the logo, replace `res/icon.png` and run `python res/gen_brand_icons.py`.
+
+---
+
+The original RustDesk README follows. Its download links and chat channels belong to RustDesk.
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
