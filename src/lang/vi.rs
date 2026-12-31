@@ -390,7 +390,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Accept sessions via click", "Chấp nhận phiên qua xác nhận"),
         ("Accept sessions via both", "Chấp nhận phiên qua cả hai"),
         ("Please wait for the remote side to accept your session request...", "Vui lòng chờ phía đối tác chấp nhận yêu cầu kết nối..."),
-        ("One-time Password", "Mật khẩu dùng một lần"),
+        ("One-time Password", "Mã PIN dùng một lần"),
         ("Use one-time password", "Sử dụng mật khẩu một lần"),
         ("One-time password length", "Độ dài mật khẩu một lần"),
         ("Request access to your device", "Yêu cầu truy cập thiết bị của bạn"),
