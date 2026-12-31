@@ -1,6 +1,6 @@
 # Privacy
 
-MyRemote is a modified version of RustDesk. This page describes what this version sends and to whom.
+SmartRemoteMonitor is a modified version of RustDesk. This page describes what this version sends and to whom.
 
 - **ID and relay server.** To make a device reachable, the app sends its ID, its public key and its network
   address to the server built into the app, or to the server you enter in Settings. When a direct connection is

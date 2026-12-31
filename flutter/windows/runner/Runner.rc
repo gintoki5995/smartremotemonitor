@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "MyRemote" "\0"
-            VALUE "FileDescription", "MyRemote Remote Desktop" "\0"
+            VALUE "CompanyName", "SmartRemoteMonitor" "\0"
+            VALUE "FileDescription", "SmartRemoteMonitor Remote Desktop" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "MyRemote" "\0"
-            VALUE "LegalCopyright", "Copyright © 2026 Purslane Tech Pte. Ltd. Modified by MyRemote contributors. AGPL-3.0." "\0"
-            VALUE "OriginalFilename", "MyRemote.exe" "\0"
-            VALUE "ProductName", "MyRemote" "\0"
+            VALUE "InternalName", "SmartRemoteMonitor" "\0"
+            VALUE "LegalCopyright", "Copyright © 2026 Purslane Tech Pte. Ltd. Modified by SmartRemoteMonitor contributors. AGPL-3.0." "\0"
+            VALUE "OriginalFilename", "SmartRemoteMonitor.exe" "\0"
+            VALUE "ProductName", "SmartRemoteMonitor" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

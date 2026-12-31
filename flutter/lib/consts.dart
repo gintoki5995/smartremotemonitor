@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 export 'common/widgets/keyboard_shortcuts/shortcut_constants.dart';
 
 /// AGPL-3.0: every user must be able to reach the source of the version they run.
-const String kSourceUrl = 'https://github.com/gintoki5995/myremote';
+const String kSourceUrl = 'https://github.com/gintoki5995/smartremotemonitor';
 const String kPrivacyUrl = '$kSourceUrl/blob/HEAD/PRIVACY.md';
 const String kModifiedNotice =
     'Modified version of RustDesk, licensed under AGPL-3.0, without warranty.';

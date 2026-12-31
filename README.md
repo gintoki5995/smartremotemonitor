@@ -1,6 +1,6 @@
-# MyRemote
+# SmartRemoteMonitor
 
-MyRemote is a remote desktop app for Windows and Android. It is a **modified version of
+SmartRemoteMonitor is a remote desktop app for Windows and Android. It is a **modified version of
 [RustDesk](https://github.com/rustdesk/rustdesk)** 1.5.5 and is not affiliated with or endorsed by RustDesk or
 Purslane Tech Pte. Ltd.
 
@@ -15,7 +15,7 @@ Purslane Tech Pte. Ltd.
 
 ## Release build
 
-Set the repository variables `MYREMOTE_SERVER` (host name of your ID server) and `MYREMOTE_KEY` (content of its
+Set the repository variables `SMARTREMOTEMONITOR_SERVER` (host name of your ID server) and `SMARTREMOTEMONITOR_KEY` (content of its
 `id_ed25519.pub`), then push a version tag such as `1.5.5-1`. The build stops if either is missing.
 For Android, add the `ANDROID_SIGNING_KEY`, `ANDROID_ALIAS`, `ANDROID_KEY_STORE_PASSWORD` and
 `ANDROID_KEY_PASSWORD` secrets; without them each build is signed with a throwaway key and cannot be updated in place.

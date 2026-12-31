@@ -27,15 +27,15 @@ g_arpsystemcomponent = {
     },
     "Contact": {
         "msi": "ARPCONTACT",
-        "v": "https://github.com/gintoki5995/myremote",
+        "v": "https://github.com/gintoki5995/smartremotemonitor",
     },
     "HelpLink": {
         "msi": "ARPHELPLINK",
-        "v": "https://github.com/gintoki5995/myremote/issues/",
+        "v": "https://github.com/gintoki5995/smartremotemonitor/issues/",
     },
     "ReadMe": {
         "msi": "ARPREADME",
-        "v": "https://github.com/gintoki5995/myremote",
+        "v": "https://github.com/gintoki5995/smartremotemonitor",
     },
 }
 
@@ -93,7 +93,7 @@ def make_parser():
         "-m",
         "--manufacturer",
         type=str,
-        default="MyRemote",
+        default="SmartRemoteMonitor",
         help="The app manufacturer.",
     )
     return parser
