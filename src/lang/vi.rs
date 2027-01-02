@@ -836,5 +836,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Remote terminal access requires an active desktop session", "Cần có một phiên màn hình nền đang hoạt động để truy cập terminal từ xa"),
         ("Add device", "Thêm máy"),
         ("add_device_tip", "Kết nối thành công lần đầu là máy được lưu kèm mật khẩu. Lần sau chỉ cần chạm vào tên máy."),
+        ("Dictate or compose text", "Nói / Soạn văn bản"),
+        ("dictate_text_tip", "Nhấn micro trên bàn phím để nói, hoặc gõ rồi bấm Gửi"),
     ].iter().cloned().collect();
 }

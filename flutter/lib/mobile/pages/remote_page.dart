@@ -435,6 +435,44 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     inputModel.inputKey(char);
   }
 
+  /// An ordinary text field, so the phone's voice input and its own language
+  /// work (the live keyboard field has to turn both off). The text is sent as a
+  /// whole and as Unicode, which an input method on the remote leaves alone.
+  void composeText() {
+    setState(() => _showEdit = false);
+    final controller = TextEditingController();
+    gFFI.dialogManager.show((setState, close, context) {
+      submit() {
+        final text = controller.text;
+        close();
+        if (text.isNotEmpty) {
+          bind.sessionInputString(sessionId: sessionId, value: text);
+        }
+      }
+
+      return CustomAlertDialog(
+        title: Text(translate('Dictate or compose text')),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 3,
+          maxLines: 6,
+          keyboardType: TextInputType.multiline,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: InputDecoration(
+            hintText: translate('dictate_text_tip'),
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          dialogButton('Cancel', onPressed: close, isOutline: true),
+          dialogButton('Send', onPressed: submit),
+        ],
+        onCancel: close,
+      );
+    });
+  }
+
   void openKeyboard() {
     final allowWaylandKeyboard =
         mainGetPeerBoolOptionSync(widget.id, kPeerOptionAllowWaylandKeyboard);
@@ -638,6 +676,11 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                                   icon: Icon(Icons.keyboard),
                                   onPressed: openKeyboard),
                               IconButton(
+                                  color: Colors.white,
+                                  tooltip: translate('Dictate or compose text'),
+                                  icon: const Icon(Icons.mic_none),
+                                  onPressed: composeText),
+                              IconButton(
                                 color: Colors.white,
                                 icon: const Icon(Icons.build),
                                 onPressed: () => gFFI.dialogManager
@@ -649,6 +692,11 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                                   color: Colors.white,
                                   icon: Icon(Icons.keyboard),
                                   onPressed: openKeyboard),
+                              IconButton(
+                                  color: Colors.white,
+                                  tooltip: translate('Dictate or compose text'),
+                                  icon: const Icon(Icons.mic_none),
+                                  onPressed: composeText),
                               if (bind.mainGetBuildinOption(
                                       key: kOptionHideToolbarKeyboardSettings) !=
                                   'Y')

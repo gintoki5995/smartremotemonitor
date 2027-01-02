@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild every Windows/Android icon from res/icon.png (1024x1024). Needs Pillow.
+"""Rebuild every Windows/Android/macOS icon from res/icon.png (1024x1024). Needs Pillow.
 
 The vector copies (flutter/assets/icon.svg, res/logo.svg, res/scalable.svg) are replaced by hand.
 """
@@ -40,3 +40,7 @@ for dpi, k in {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}.it
     save(f"{d}/ic_launcher_round.png", int(48 * k))
     save(f"{d}/ic_launcher_foreground.png", int(108 * k), scale=0.6)  # adaptive icon safe zone
     save(f"{d}/ic_stat_logo.png", int(24 * k), white=True)
+
+save("res/mac-icon.png", 1024, scale=0.86)  # Apple leaves a margin around the tile
+Image.open(root / "res/mac-icon.png").save(root / "flutter/macos/Runner/AppIcon.icns")
+save("res/mac-tray-dark-x2.png", 60, scale=1.3, white=True)  # template image, only alpha counts

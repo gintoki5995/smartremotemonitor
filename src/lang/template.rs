@@ -836,5 +836,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Remote terminal access requires an active desktop session", ""),
         ("Add device", ""),
         ("add_device_tip", ""),
+        ("Dictate or compose text", ""),
+        ("dictate_text_tip", ""),
     ].iter().cloned().collect();
 }
