@@ -41,6 +41,7 @@ import 'package:vector_math/vector_math.dart' show Vector2;
 import '../common.dart';
 import '../utils/image.dart' as img;
 import '../common/widgets/dialog.dart';
+import '../mobile/widgets/add_device.dart';
 import 'input_model.dart';
 import 'platform_model.dart';
 import 'package:flutter_hbb/utils/scale.dart';
@@ -921,7 +922,15 @@ class FfiModel with ChangeNotifier {
     } else if (type == 'input-2fa') {
       enter2FaDialog(sessionId, dialogManager);
     } else if (type == 'input-password') {
-      enterPasswordDialog(sessionId, dialogManager);
+      final password = PendingDevice.takePassword(peerId);
+      if (password == null) {
+        enterPasswordDialog(sessionId, dialogManager);
+      } else {
+        parent.target?.login('', '', sessionId, password, true);
+        dialogManager.dismissAll();
+        dialogManager.showLoading(translate('Logging in...'),
+            onCancel: closeConnection);
+      }
     } else if (type == 'terminal-admin-login' ||
         type == 'terminal-admin-login-request-approval') {
       enterUserLoginDialog(sessionId, dialogManager, 'terminal-admin-login-tip',
@@ -1355,6 +1364,7 @@ class FfiModel with ChangeNotifier {
     cachedPeerData.peerInfo.remove('resolutions');
 
     // Recent peer is updated by handle_peer_info(ui_session_interface.rs) --> handle_peer_info(client.rs) --> save_config(client.rs)
+    if (!isCache) await PendingDevice.onConnected(peerId);
     bind.mainLoadRecentPeers();
 
     parent.target?.dialogManager.dismissAll();
@@ -3033,7 +3043,7 @@ class CursorData {
 const _forbiddenCursorPng =
     'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAAXNSR0IB2cksfwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAkZQTFRFAAAA2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4G2B4GWAwCAAAAAAAA2B4GAAAAMTExAAAAAAAA2B4G2B4G2B4GAAAAmZmZkZGRAQEBAAAA2B4G2B4G2B4G////oKCgAwMDag8D2B4G2B4G2B4Gra2tBgYGbg8D2B4G2B4Gubm5CQkJTwsCVgwC2B4GxcXFDg4OAAAAAAAA2B4G2B4Gz8/PFBQUAAAAAAAA2B4G2B4G2B4G2B4G2B4G2B4G2B4GDgIA2NjYGxsbAAAAAAAA2B4GFwMB4eHhIyMjAAAAAAAA2B4G6OjoLCwsAAAAAAAA2B4G2B4G2B4G2B4G2B4GCQEA4ODgv7+/iYmJY2NjAgICAAAA9PT0Ojo6AAAAAAAAAAAA+/v7SkpKhYWFr6+vAAAAAAAA8/PzOTk5ERER9fX1KCgoAAAAgYGBKioqAAAAAAAApqamlpaWAAAAAAAAAAAAAAAAAAAAAAAALi4u/v7+GRkZAAAAAAAAAAAAAAAAAAAAfn5+AAAAAAAAV1dXkJCQAAAAAAAAAQEBAAAAAAAAAAAA7Hz6BAAAAMJ0Uk5TAAIWEwEynNz6//fVkCAatP2fDUHs6cDD8d0mPfT5fiEskiIR584A0gejr3AZ+P4plfALf5ZiTL85a4ziD6697fzN3UYE4v/4TwrNHuT///tdRKZh///+1U/ZBv///yjb///eAVL//50Cocv//6oFBbPvpGZCbfT//7cIhv///8INM///zBEcWYSZmO7//////1P////ts/////8vBv//////gv//R/z///QQz9sevP///2waXhNO/+fc//8mev/5gAe2r90MAAAByUlEQVR4nGNggANGJmYWBpyAlY2dg5OTi5uHF6s0H78AJxRwCAphyguLgKRExcQlQLSkFLq8tAwnp6ycPNABjAqKQKNElVDllVU4OVVhVquJA81Q10BRoAkUUYbJa4Edoo0sr6PLqaePLG/AyWlohKTAmJPTBFnelAFoixmSAnNOTgsUeQZLTk4rJAXWnJw2EHlbiDyDPCenHZICe04HFrh+RydnBgYWPU5uJAWinJwucPNd3dw9GDw5Ob2QFHBzcnrD7ffx9fMPCOTkDEINhmC4+3x8Q0LDwlEDIoKTMzIKKg9SEBIdE8sZh6SAJZ6Tkx0qD1YQkpCYlIwclCng0AXLQxSEpKalZyCryATKZwkhKQjJzsnNQ1KQXwBUUVhUXBJYWgZREFJeUVmFpMKlWg+anmqgCkJq6+obkG1pLEBTENLU3NKKrIKhrb2js8u4G6Kgpze0r3/CRAZMAHbkpJDJU6ZMmTqtFbuC6TNmhsyaMnsOFlmwgrnzpsxfELJwEXZ5Bp/FS3yWLlsesmLlKuwKVk9Ys5Zh3foN0zduwq5g85atDAzbpqSGbN9RhV0FGOzctWH3lD14FOzdt3H/gQw8Cg4u2gQPAwBYDXXdIH+wqAAAAABJRU5ErkJggg==';
 const _defaultCursorPng =
-    'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARzQklUCAgICHwIZIgAAAFmSURBVFiF7dWxSlxREMbx34QFDRowYBchZSxSCWlMCOwD5FGEFHap06UI7KPsAyyEEIQFqxRaCqYTsqCJFsKkuAeRXb17wrqV918dztw55zszc2fo6Oh47MR/e3zO1/iAHWmznHKGQwx9ip/LEbCfazbsoY8j/JLOhcC6sCW9wsjEwJf483AC9nPNc1+lFRwI13d+l3rYFS799rFGxJMqARv2pBXh+72XQ7gWvklPS7TmMl9Ak/M+DqrENvxAv/guKKApuKPWl0/TROK4+LbSqzhuB+OZ3fRSeFPWY+Fkyn56Y29hfgTSpnQ+s98cvorVey66uPlNFxKwZOYLCGfCs5n9NMYVrsp6mvXSoFqpqYFDvMBkStgJJe93dZOwVXxbqUnBENulydSReqUrDhcX0PT2EXarBYS3GNXMhboinBgIl9K71kg0L3+PvyYGdVpruT2MwrF0iotiXfIwus0Dj+OOjo6Of+e7ab74RkpgAAAAAElFTkSuQmCC';
+    'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACF0lEQVR42u2WP6vaUByG33NOtDGCckWRLF2ts1DQ4uTil+jiIl2E+wHq0IKdO3Vp6SC0QqF0cVXwAwjqUCOCU1GX61K8xvx5u8SLXLpV41AfyBJI3ifnHN78AOCdEAIAFACBC0AArUBCC11C13VX13UCaEkpw5dIpVLsdruOaZoE0FJKhSsRiUS42Ww4nU6ddDodvoRhGJzNZiTJ0WjkZDKZcCVisRgXiwU9zyNJjsfjcCUOAiRp23b4EscCnufRcZxwJR4LkAxX4m8CJLnb7UiSw+HQubm5OV9PHAu4rkvXdXmET9JZrVb3uVyOSqk3gcTJ0B76mISUEkElo9PpYL1eC8/zNMMwtFKpBMuyXiulMgBuAewB+Cfpgfl8fth7r9Fo+LZt+81mkwDuAHwC8Dm4PgLoAHgePP7vyxGNRrlcLrnb7dxqtUoAbLfb3na79ROJxO9CoWBGIhGceukfSCaTnEwm+3K5TADfo9FoI5/Pk6Rdq9UI4ANJCeBJsGWnPYTxeHyfzWYJ4Ee/39eCsF+DwcCfTqc+gDvTNNNBqDjXPPA1CNZICiHE20qlQpL3xWKRAG6PeuDkvA9OvjgE6Lr+FMB2sVh4vV7PF0L8DATFOf8LhxcrTdMA4Eu9Xncty9obhkEp5cujqemkyEdfdZgNi0opKqW2AL4BeBHclwgJCeAVgGe4JEcTs7xEvnap4CtXrvw//AHhc1WV/SapTAAAAABJRU5ErkJggg==';
 
 const kPreForbiddenCursorId = "-2";
 final preForbiddenCursor = PredefinedCursor(
@@ -3044,8 +3054,6 @@ const kPreDefaultCursorId = "-1";
 final preDefaultCursor = PredefinedCursor(
   png: _defaultCursorPng,
   id: kPreDefaultCursorId,
-  hotxGetter: (double w) => w / 2,
-  hotyGetter: (double h) => h / 2,
 );
 
 class PredefinedCursor {

@@ -1422,6 +1422,20 @@ class InputModel {
             .encode(modify({'id': id, 'type': 'wheel', 'y': y.toString()})));
   }
 
+  /// Scroll by a distance on this screen, finer than the notches of [scroll].
+  void scrollByPixels(Offset delta) {
+    if (isViewOnly || isViewCamera) return;
+    _trackpadScrollUnsent += _filterTrackpadDeltaAxis(delta) *
+        (peerPlatform == kPeerPlatformLinux ? _trackpadAdjustPeerLinux : 1.0);
+    final x = _trackpadScrollUnsent.dx.truncate();
+    final y = _trackpadScrollUnsent.dy.truncate();
+    if (x == 0 && y == 0) return;
+    _trackpadScrollUnsent -= Offset(x.toDouble(), y.toDouble());
+    bind.sessionSendMouse(
+        sessionId: sessionId,
+        msg: '{"type": "trackpad", "x": "$x", "y": "$y"}');
+  }
+
   /// Reset key modifiers to false, including [shift], [ctrl], [alt] and [command].
   void resetModifiers() {
     shift = ctrl = alt = command = false;

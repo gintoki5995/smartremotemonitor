@@ -110,7 +110,6 @@ class _ScanPageState extends State<ScanPage> {
 
   Widget _buildImagePickerButton() {
     return IconButton(
-      color: Colors.white,
       icon: Icon(Icons.image_search),
       iconSize: 32.0,
       onPressed: _pickImage,
@@ -119,7 +118,7 @@ class _ScanPageState extends State<ScanPage> {
 
   Widget _buildFlashToggleButton() {
     return IconButton(
-      color: Colors.yellow,
+      color: Colors.orange,
       icon: Icon(Icons.flash_on),
       iconSize: 32.0,
       onPressed: () async {
@@ -130,7 +129,6 @@ class _ScanPageState extends State<ScanPage> {
 
   Widget _buildCameraSwitchButton() {
     return IconButton(
-      color: Colors.white,
       icon: Icon(Icons.switch_camera),
       iconSize: 32.0,
       onPressed: () async {

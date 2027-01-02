@@ -111,7 +111,7 @@ class _PeerTabPageState extends State<PeerTabPage>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Obx(() => SizedBox(
-              height: 32,
+              height: isMobile ? 40 : 32,
               child: Container(
                 padding: stateGlobal.isPortrait.isTrue
                     ? EdgeInsets.symmetric(horizontal: 2)
@@ -145,7 +145,9 @@ class _PeerTabPageState extends State<PeerTabPage>
         physics: NeverScrollableScrollPhysics(),
         children: model.visibleEnabledOrderedIndexs.map((t) {
           final selected = model.currentTab == t;
-          final color = selected
+          final color = selected && isMobile
+              ? MyTheme.accent
+              : selected
               ? MyTheme.tabbar(context).selectedTextColor
               : MyTheme.tabbar(context).unSelectedTextColor
             ?..withOpacity(0.5);
@@ -153,10 +155,14 @@ class _PeerTabPageState extends State<PeerTabPage>
           final deco = BoxDecoration(
               color: Theme.of(context).colorScheme.background,
               borderRadius: BorderRadius.circular(6));
-          final decoBorder = BoxDecoration(
-              border: Border(
-            bottom: BorderSide(width: 2, color: color!),
-          ));
+          final decoBorder = isMobile
+              ? BoxDecoration(
+                  color: MyTheme.accent.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(12))
+              : BoxDecoration(
+                  border: Border(
+                  bottom: BorderSide(width: 2, color: color!),
+                ));
           counter += 1;
           return ReorderableDragStartListener(
               key: ValueKey(t),

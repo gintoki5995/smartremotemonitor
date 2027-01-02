@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/common/widgets/toolbar.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/mobile/soft_keyboard_diff.dart';
 import 'package:flutter_hbb/mobile/widgets/floating_mouse.dart';
 import 'package:flutter_hbb/mobile/widgets/floating_mouse_widgets.dart';
 import 'package:flutter_hbb/mobile/widgets/gesture_help.dart';
@@ -380,17 +381,12 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       // clipboard
       oldValue = '';
     }
-    // This length-only diff assumes the IME appends at the end. If an IME
-    // leaves the caret inside paired punctuation, later insertions can replay
-    // the closing symbol: "()" -> "(a)" sends ")" instead of "a". This is a
-    // client text-diff issue, independent of the host keyboard layout.
-    if (newValue.length == oldValue.length) {
-      // ?
-    } else if (newValue.length < oldValue.length) {
-      final char = 'VK_BACK';
-      inputModel.inputKey(char);
-    } else {
-      final content = newValue.substring(oldValue.length);
+    final diff = softKeyboardDiff(oldValue, newValue);
+    for (var i = 0; i < diff.backspaces; ++i) {
+      inputModel.inputKey('VK_BACK');
+    }
+    final content = diff.text;
+    if (content.isNotEmpty) {
       if (content.length > 1) {
         if (oldValue != '' &&
             content.length == 2 &&
@@ -607,7 +603,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     final ffiModel = Provider.of<FfiModel>(context);
     return BottomAppBar(
       elevation: 10,
-      color: MyTheme.accent,
+      color: const Color(0xFF1D2027),
       child: Row(
         mainAxisSize: MainAxisSize.max,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -753,11 +749,10 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                   : TextFormField(
                       textInputAction: TextInputAction.newline,
                       autocorrect: false,
-                      // Flutter 3.16.9 Android.
-                      // `enableSuggestions` causes secure keyboard to be shown.
-                      // https://github.com/flutter/flutter/issues/139143
-                      // https://github.com/flutter/flutter/issues/146540
-                      // enableSuggestions: false,
+                      // On Android this makes the field a visible password, for which
+                      // keyboards type plain letters instead of composing (Telex, VNI), so
+                      // that the remote input method gets the keys and composes itself.
+                      enableSuggestions: !isAndroid,
                       autofocus: true,
                       focusNode: _mobileFocusNode,
                       maxLines: null,
@@ -1263,8 +1258,8 @@ class CursorPaint extends StatelessWidget {
     if (image == null) {
       if (preDefaultCursor.image != null) {
         image = preDefaultCursor.image;
-        hotx = preDefaultCursor.image!.width / 2;
-        hoty = preDefaultCursor.image!.height / 2;
+        hotx = 0;
+        hoty = 0;
       }
     }
     if (preForbiddenCursor.image != null &&
@@ -1279,7 +1274,8 @@ class CursorPaint extends StatelessWidget {
       return Offstage();
     }
 
-    final minSize = 12.0;
+    // As large as on a PC, however small the remote screen is drawn.
+    final minSize = 32.0;
     double mins =
         minSize / (image.width > image.height ? image.width : image.height);
     double factor = 1.0;
@@ -1291,8 +1287,8 @@ class CursorPaint extends StatelessWidget {
     return CustomPaint(
       painter: ImagePainter(
           image: image,
-          x: (m.x - hotx) * factor + c.x / s2,
-          y: (m.y - hoty) * factor + (c.y + adjust) / s2,
+          x: m.x * factor - hotx + c.x / s2,
+          y: m.y * factor - hoty + (c.y + adjust) / s2,
           scale: s2),
     );
   }

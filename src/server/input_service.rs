@@ -1874,6 +1874,13 @@ fn process_chr(en: &mut Enigo, chr: u32, down: bool, _hotkey: bool) {
     if !_hotkey {
         if down {
             if let Ok(chr) = char::try_from(chr) {
+                // A real key press, not a Unicode packet: input methods such as UniKey only
+                // compose from the former. Falls through if the layout has no such key.
+                #[cfg(target_os = "windows")]
+                if chr.is_ascii_graphic() && en.key_down(Key::Layout(chr)).is_ok() {
+                    en.key_up(Key::Layout(chr));
+                    return;
+                }
                 en.key_sequence(&chr.to_string());
             }
         }

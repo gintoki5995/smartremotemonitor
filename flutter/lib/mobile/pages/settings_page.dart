@@ -309,6 +309,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     final enable2fa = bind.mainHasValid2FaSync();
     final List<AbstractSettingsTile> tfaTiles = [
       SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         title: Text(translate('enable-2fa-title')),
         initialValue: enable2fa,
         onToggle: (v) async {
@@ -328,6 +329,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
       ),
       if (enable2fa)
         SettingsTile.switchTile(
+          activeSwitchColor: MyTheme.accent,
           title: Text(translate('Telegram bot')),
           initialValue: bind.mainHasValidBotSync(),
           onToggle: (v) async {
@@ -347,6 +349,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
         ),
       if (enable2fa)
         SettingsTile.switchTile(
+          activeSwitchColor: MyTheme.accent,
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -384,7 +387,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
       if (enable2fa && _enableTrustedDevices)
         SettingsTile(
             title: Text(translate('Manage trusted devices')),
-            trailing: Icon(Icons.arrow_forward_ios),
+            trailing: Icon(Icons.arrow_forward_ios, size: 16),
             onPressed: (context) {
               Navigator.push(context, MaterialPageRoute(builder: (context) {
                 return _ManageTrustedDevices();
@@ -393,6 +396,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     ];
     final List<AbstractSettingsTile> shareScreenTiles = [
       SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         title: Text(translate('Deny LAN discovery')),
         initialValue: _denyLANDiscovery,
         onToggle: isOptionFixed(kOptionEnableLanDiscovery)
@@ -409,6 +413,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
               },
       ),
       SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         title: Row(children: [
           Expanded(child: Text(translate('Use IP Whitelisting'))),
           Offstage(
@@ -432,6 +437,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
         },
       ),
       SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         title: Row(children: [
           Expanded(child: Text(translate('Use ID whitelisting'))),
           Offstage(
@@ -455,6 +461,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
         },
       ),
       SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         title: Text(translate('Adaptive bitrate')),
         initialValue: _enableAbr,
         onToggle: isOptionFixed(kOptionEnableAbr)
@@ -468,6 +475,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
               },
       ),
       SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         title: Text(translate('Enable recording session')),
         initialValue: _enableRecordSession,
         onToggle: isOptionFixed(kOptionEnableRecordSession)
@@ -482,6 +490,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
               },
       ),
       SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -529,6 +538,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
               },
       ),
       SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         title: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -580,6 +590,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
       enhancementsTiles.insert(
           0,
           SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               initialValue: _ignoreBatteryOpt,
               title: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -615,6 +626,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
               }));
     }
     enhancementsTiles.add(SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         initialValue: _enableStartOnBoot,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(translate('Start on boot')),
@@ -650,6 +662,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     if (!bind.isCustomClient()) {
       enhancementsTiles.add(
         SettingsTile.switchTile(
+          activeSwitchColor: MyTheme.accent,
           initialValue: _checkUpdateOnStartup,
           title:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -665,6 +678,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
 
     enhancementsTiles.add(
       SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         initialValue: _showTerminalExtraKeys,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(translate('Show terminal extra keys')),
@@ -697,6 +711,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     }
 
     enhancementsTiles.add(SettingsTile.switchTile(
+        activeSwitchColor: MyTheme.accent,
         initialValue: !_floatingWindowDisabled,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(translate('Floating window')),
@@ -733,7 +748,8 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     final disabledSettings = bind.isDisableSettings();
     final hideSecuritySettings =
         bind.mainGetBuildinOption(key: kOptionHideSecuritySetting) == 'Y';
-    final settings = SettingsList(
+    final settings = _settingsList(
+      context,
       sections: [
         customClientSection,
         if (!bind.isDisableAccount())
@@ -792,6 +808,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
                 }),
           if (!disabledSettings && !_hideNetwork && !_hideWebSocket)
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title: Text(translate('Use WebSocket')),
               initialValue: _allowWebSocket,
               onToggle: isOptionFixed(kOptionAllowWebSocket)
@@ -807,6 +824,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             ),
           if (!_isUsingPublicServer)
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title: Text(translate('Allow insecure TLS fallback')),
               initialValue: _allowInsecureTlsFallback,
               onToggle: isOptionFixed(kOptionAllowInsecureTLSFallback)
@@ -823,6 +841,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             ),
           if (isAndroid && !outgoingOnly && !_isUsingPublicServer)
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title: Text(translate('Disable UDP')),
               initialValue: _disableUdp,
               onToggle: isOptionFixed(kOptionDisableUdp)
@@ -839,6 +858,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             ),
           if (!incomingOnly)
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title: Text(translate('Enable TCP hole punching')),
               initialValue: _enableTcpPunch,
               onToggle: isOptionFixed(kOptionEnableTcpPunch)
@@ -854,6 +874,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             ),
           if (!incomingOnly)
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title: Text(translate('Enable UDP hole punching')),
               initialValue: _enableUdpPunch,
               onToggle: isOptionFixed(kOptionEnableUdpPunch)
@@ -869,6 +890,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             ),
           if (!incomingOnly)
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title: Text(translate('Enable IPv6 P2P connection')),
               initialValue: _enableIpv6Punch,
               onToggle: isOptionFixed(kOptionEnableIpv6Punch)
@@ -884,6 +906,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             ),
           if (!incomingOnly)
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title: Text(translate('Enable WebRTC P2P connection')),
               initialValue: _enableWebrtc,
               onToggle: isOptionFixed(kOptionEnableWebrtc)
@@ -922,7 +945,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
               description: Text(ShortcutModel.isEnabled()
                   ? translate('On')
                   : translate('Off')),
-              trailing: Icon(Icons.arrow_forward_ios),
+              trailing: Icon(Icons.arrow_forward_ios, size: 16),
               onPressed: (context) {
                 Navigator.push(
                     context,
@@ -935,6 +958,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             ),
           if (!bind.isDisableAccount())
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title: Text(translate('note-at-conn-end-tip')),
               initialValue: _allowAskForNoteAtEndOfConnection,
               onToggle: (v) async {
@@ -953,6 +977,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             ),
           if (!incomingOnly)
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title:
                   Text(translate('keep-awake-during-outgoing-sessions-label')),
               initialValue: _preventSleepWhileConnected,
@@ -968,6 +993,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
         if (isAndroid)
           SettingsSection(title: Text(translate('Hardware Codec')), tiles: [
             SettingsTile.switchTile(
+              activeSwitchColor: MyTheme.accent,
               title: Text(translate('Enable hardware codec')),
               initialValue: _enableHardwareCodec,
               onToggle: isOptionFixed(kOptionEnableHwcodec)
@@ -988,6 +1014,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             tiles: [
               if (!outgoingOnly)
                 SettingsTile.switchTile(
+                  activeSwitchColor: MyTheme.accent,
                   title:
                       Text(translate('Automatically record incoming sessions')),
                   initialValue: _autoRecordIncomingSession,
@@ -1009,6 +1036,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
                 ),
               if (!incomingOnly)
                 SettingsTile.switchTile(
+                  activeSwitchColor: MyTheme.accent,
                   title:
                       Text(translate('Automatically record outgoing sessions')),
                   initialValue: _autoRecordOutgoingSession,
@@ -1082,11 +1110,14 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             if (isAndroid)
               SettingsTile(
                   onPressed: (context) => onCopyFingerprint(_fingerprint),
-                  title: Text(translate("Fingerprint")),
-                  value: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text(_fingerprint),
-                  ),
+                  title: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(translate("Fingerprint")),
+                        if (_fingerprint.isNotEmpty)
+                          Text(_fingerprint,
+                              style: Theme.of(context).textTheme.bodySmall),
+                      ]),
                   leading: Icon(Icons.fingerprint)),
             SettingsTile(
                 onPressed: (context) => onCopyId(_myId),
@@ -1127,7 +1158,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
         SettingsTile(
             title: Text(translate('Display Settings')),
             leading: Icon(Icons.desktop_windows_outlined),
-            trailing: Icon(Icons.arrow_forward_ios),
+            trailing: Icon(Icons.arrow_forward_ios, size: 16),
             onPressed: (context) {
               Navigator.push(context, MaterialPageRoute(builder: (context) {
                 return _DisplayPage();
@@ -1246,6 +1277,22 @@ class ScanButton extends StatelessWidget {
   }
 }
 
+/// Grouped rounded cards, in the colours of the app theme.
+SettingsList _settingsList(BuildContext context,
+    {required List<AbstractSettingsSection> sections}) {
+  final colors = SettingsThemeData(
+    settingsListBackground: Theme.of(context).scaffoldBackgroundColor,
+    settingsSectionBackground: Theme.of(context).cardColor,
+    leadingIconsColor: MyTheme.accent,
+  );
+  return SettingsList(
+    platform: DevicePlatform.iOS,
+    lightTheme: colors,
+    darkTheme: colors,
+    sections: sections,
+  );
+}
+
 class _DisplayPage extends StatefulWidget {
   const _DisplayPage();
 
@@ -1276,7 +1323,7 @@ class __DisplayPageState extends State<_DisplayPage> {
         title: Text(translate('Display Settings')),
         centerTitle: true,
       ),
-      body: SettingsList(sections: [
+      body: _settingsList(context, sections: [
         SettingsSection(
           tiles: [
             _getPopupDialogRadioEntry(
@@ -1347,6 +1394,7 @@ class __DisplayPageState extends State<_DisplayPage> {
     final value = getOtherDefaultSettingOption(key) == 'Y';
     final isOptFixed = isOtherDefaultSettingReadOnly(key);
     return SettingsTile.switchTile(
+      activeSwitchColor: MyTheme.accent,
       initialValue: value,
       title: Text(translate(label)),
       onToggle: isOptFixed
@@ -1381,7 +1429,7 @@ class __ManageTrustedDevicesState extends State<_ManageTrustedDevices> {
         centerTitle: true,
         actions: [
           Obx(() => IconButton(
-              icon: Icon(Icons.delete, color: Colors.white),
+              icon: Icon(Icons.delete),
               onPressed: selectedDevices.isEmpty
                   ? null
                   : () {

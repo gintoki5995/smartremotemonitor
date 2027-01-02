@@ -191,11 +191,23 @@ class _PeersViewState extends State<_PeersView>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.sentiment_very_dissatisfied_rounded,
-                  color: Theme.of(context).tabBarTheme.labelColor,
-                  size: 40,
-                ).paddingOnly(bottom: 10),
+                if (isMobile)
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    margin: const EdgeInsets.only(bottom: 14),
+                    decoration: BoxDecoration(
+                      color: MyTheme.accent.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.devices_rounded,
+                        color: MyTheme.accent, size: 36),
+                  )
+                else
+                  Icon(
+                    Icons.sentiment_very_dissatisfied_rounded,
+                    color: Theme.of(context).tabBarTheme.labelColor,
+                    size: 40,
+                  ).paddingOnly(bottom: 10),
                 Text(
                   translate(
                     _emptyMessages[widget.peers.loadEvent] ?? 'Empty',

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 
@@ -82,9 +83,12 @@ class RawTouchGestureDetectorRegion extends StatefulWidget {
 ///   onDoubleTapDown -> move to
 ///   onLongPressDown => move to
 ///
-/// mouseMode only:
+/// mouseMode only (same gestures as Chrome Remote Desktop's trackpad mode):
+///   OneFingerPan -> move the cursor, which glides on after a flick
 ///   DoubleFiner -> right click
-///   HoldDrag -> left drag
+///   ThreeFingerTap -> middle click
+///   LongPress or HoldDrag -> left drag
+///   TwoFingerPan -> scroll, pinch -> zoom
 class _RawTouchGestureDetectorRegionState
     extends State<RawTouchGestureDetectorRegion> {
   Offset _cacheLongPressPosition = Offset(0, 0);
@@ -110,19 +114,78 @@ class _RawTouchGestureDetectorRegionState
   // Cache global position for onTap (which lacks position info).
   Offset? _lastTapDownGlobalPosition;
 
+  // Mobile mouse mode.
+  int _touchCount = 0;
+  Ticker? _flingTicker;
+  bool _longPressDragging = false;
+  Offset _lastLongPressOffset = Offset.zero;
+  // Null until a two-finger gesture turns out to be a scroll (true) or a pinch (false).
+  bool? _twoFingerScroll;
+  Offset _twoFingerPan = Offset.zero;
+
   FFI get ffi => widget.ffi;
   FfiModel get ffiModel => widget.ffiModel;
   InputModel get inputModel => widget.inputModel;
   bool get handleTouch => (isDesktop || isWebDesktop) || ffiModel.touchMode;
   SessionID get sessionId => ffi.sessionId;
   bool get canvasLocked => isMobile && ffi.canvasModel.locked;
+  // An Android peer is always in touch mode.
+  bool get isTrackpadMode =>
+      isMobile && !widget.isCamera && !handleTouch && !ffiModel.isPeerMobile;
+
+  @override
+  void dispose() {
+    _stopFling();
+    _endLongPressDrag();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return RawGestureDetector(
-      child: widget.child,
-      gestures: makeGestures(context),
+    return Listener(
+      onPointerDown: (_) {
+        _touchCount++;
+        _stopFling();
+      },
+      onPointerUp: (_) => _touchCount = max(0, _touchCount - 1),
+      onPointerCancel: (_) {
+        _touchCount = max(0, _touchCount - 1);
+        _endLongPressDrag();
+      },
+      child: RawGestureDetector(
+        child: widget.child,
+        gestures: makeGestures(context),
+      ),
     );
+  }
+
+  /// Keeps moving after the fingers left the screen, slowing down like an Android list does.
+  void _startFling(Velocity velocity, void Function(Offset delta) onDelta) {
+    _stopFling();
+    final speed = velocity.pixelsPerSecond.distance;
+    if (speed < kMinFlingVelocity) return;
+    final direction = velocity.pixelsPerSecond / speed;
+    final simulation = ClampingScrollSimulation(position: 0, velocity: speed);
+    var last = 0.0;
+    _flingTicker = Ticker((elapsed) {
+      final t = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+      final position = simulation.x(t);
+      onDelta(direction * (position - last));
+      last = position;
+      if (simulation.isDone(t)) _stopFling();
+    })
+      ..start();
+  }
+
+  void _stopFling() {
+    _flingTicker?.dispose();
+    _flingTicker = null;
+  }
+
+  void _endLongPressDrag() {
+    if (!_longPressDragging) return;
+    _longPressDragging = false;
+    inputModel.sendMouse('up', MouseButtons.left);
   }
 
   bool isNotTouchBasedDevice() {
@@ -257,6 +320,8 @@ class _RawTouchGestureDetectorRegionState
     }
     if (handleTouch) {
       await inputModel.tapUp(MouseButtons.left);
+    } else {
+      _endLongPressDrag();
     }
   }
 
@@ -273,9 +338,16 @@ class _RawTouchGestureDetectorRegionState
           return;
         }
       } else {
-        if (shouldBlockMouseModeEvent()) {
+        if (shouldBlockMouseModeEvent() ||
+            isSpecialHoldDragActive ||
+            _touchCount > 1) {
           return;
         }
+        _longPressDragging = true;
+        _lastLongPressOffset = Offset.zero;
+        HapticFeedback.selectionClick();
+        await inputModel.sendMouse('down', MouseButtons.left);
+        return;
       }
       await inputModel.tap(MouseButtons.right);
     } else {
@@ -286,6 +358,12 @@ class _RawTouchGestureDetectorRegionState
   }
 
   onLongPressMoveUpdate(LongPressMoveUpdateDetails d) async {
+    if (_longPressDragging) {
+      final delta = d.localOffsetFromOrigin - _lastLongPressOffset;
+      _lastLongPressOffset = d.localOffsetFromOrigin;
+      await ffi.cursorModel.updatePan(delta, d.localPosition, handleTouch);
+      return;
+    }
     if (!ffiModel.isPeerMobile || isNotTouchBasedDevice()) {
       return;
     }
@@ -320,6 +398,13 @@ class _RawTouchGestureDetectorRegionState
     if (isMobileMouseMode || isDesktopInRemoteRect) {
       await inputModel.tap(MouseButtons.right);
     }
+  }
+
+  onThreeFingerTap() async {
+    if (isNotTouchBasedDevice()) {
+      return;
+    }
+    await inputModel.tap(MouseButtons.wheel);
   }
 
   onHoldDragStart(DragStartDetails d) async {
@@ -435,6 +520,14 @@ class _RawTouchGestureDetectorRegionState
       if (!inputModel.relativeMouseMode.value) {
         await inputModel.sendMouse('up', MouseButtons.left);
       }
+    } else if (isTrackpadMode &&
+        _touchCount == 0 &&
+        !inputModel.relativeMouseMode.value) {
+      // `_touchCount` is not 0 when the pan ended because another finger came down.
+      _startFling(
+          d.velocity,
+          (delta) =>
+              ffi.cursorModel.updatePan(delta, Offset.zero, handleTouch));
     }
   }
 
@@ -472,6 +565,25 @@ class _RawTouchGestureDetectorRegionState
       return;
     }
 
+    if (isTrackpadMode) {
+      // One finger may stay down for a moment after the other left.
+      if (d.pointerCount < 2) return;
+      if (_twoFingerScroll == null) {
+        _twoFingerPan += d.focalPointDelta;
+        if ((d.scale - 1).abs() > 0.06) {
+          _twoFingerScroll = false;
+          _scale = d.scale;
+        } else if (_twoFingerPan.distance > 8) {
+          _twoFingerScroll = true;
+        }
+        return;
+      }
+      if (_twoFingerScroll!) {
+        inputModel.scrollByPixels(d.focalPointDelta);
+        return;
+      }
+    }
+
     if (canvasLocked) return;
 
     if ((isDesktop || isWebDesktop)) {
@@ -497,6 +609,15 @@ class _RawTouchGestureDetectorRegionState
 
   onTwoFingerScaleEnd(ScaleEndDetails d) async {
     if (isNotTouchBasedDevice()) {
+      return;
+    }
+    final scrolled = _twoFingerScroll == true;
+    _twoFingerScroll = null;
+    _twoFingerPan = Offset.zero;
+    if (scrolled) {
+      if (_touchCount < 2) {
+        _startFling(d.velocity, inputModel.scrollByPixels);
+      }
       return;
     }
     if ((isDesktop || isWebDesktop)) {
@@ -571,7 +692,8 @@ class _RawTouchGestureDetectorRegionState
               () => DoubleFinerTapGestureRecognizer(), (instance) {
         instance
           ..onDoubleFinerTap = onDoubleFinerTap
-          ..onDoubleFinerTapDown = onDoubleFinerTapDown;
+          ..onDoubleFinerTapDown = onDoubleFinerTapDown
+          ..onThreeFingerTap = isTrackpadMode ? onThreeFingerTap : null;
       }),
       CustomTouchGestureRecognizer:
           GestureRecognizerFactoryWithHandlers<CustomTouchGestureRecognizer>(

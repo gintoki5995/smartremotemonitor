@@ -473,6 +473,7 @@ class DoubleFinerTapGestureRecognizer extends GestureRecognizer {
   GestureTapDownCallback? onDoubleFinerTapDown;
   GestureTapDownCallback? onDoubleFinerTap;
   GestureTapCancelCallback? onDoubleFinerTapCancel;
+  VoidCallback? onThreeFingerTap;
 
   Timer? _firstTapTimer;
   _TapTracker? _firstTap;
@@ -628,6 +629,9 @@ class DoubleFinerTapGestureRecognizer extends GestureRecognizer {
     _isStart = false;
     if (_upTap.length == 2) {
       _resolve();
+    } else if (_upTap.length == 3 && onThreeFingerTap != null) {
+      onThreeFingerTap!();
+      _accept();
     } else {
       _reset();
     }
@@ -641,6 +645,10 @@ class DoubleFinerTapGestureRecognizer extends GestureRecognizer {
         kind: _lastPointerDownEvent?.kind,
       ));
     }
+    _accept();
+  }
+
+  void _accept() {
     _trackers.forEach((key, value) {
       value.entry.resolve(GestureDisposition.accepted);
     });

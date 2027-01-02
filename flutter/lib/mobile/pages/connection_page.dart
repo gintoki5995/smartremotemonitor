@@ -16,6 +16,7 @@ import '../../common/widgets/autocomplete.dart';
 import '../../consts.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
+import '../widgets/add_device.dart';
 import 'home_page.dart';
 
 /// Connection page for connecting to a remote peer.
@@ -93,7 +94,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
           child: PeerTabPage(),
         )
       ],
-    ).marginOnly(top: 2, left: 10, right: 10);
+    ).marginOnly(top: 2, left: 14, right: 14);
   }
 
   /// Callback for the connect button.
@@ -148,17 +149,22 @@ class _ConnectionPageState extends State<ConnectionPage> {
   /// UI for the remote ID TextField.
   /// Search for a peer and connect to it if the id exists.
   Widget _buildRemoteIDTextField() {
-    final w = SizedBox(
-      height: 84,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.all(Radius.circular(13)),
-          ),
-          child: Row(
-            children: <Widget>[
+    final w = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
+      child: Ink(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(children: [
+          Container(
+            height: 68,
+            decoration: BoxDecoration(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(children: <Widget>[
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.only(left: 16, right: 16),
@@ -230,11 +236,11 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         onChanged: (String text) {
                           _idController.id = text;
                         },
-                        style: const TextStyle(
-                          fontFamily: 'WorkSans',
-                          fontWeight: FontWeight.bold,
-                          fontSize: 30,
-                          color: MyTheme.idColor,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 24,
+                          letterSpacing: 1,
+                          color: Theme.of(context).textTheme.titleLarge?.color,
                         ),
                         decoration: InputDecoration(
                           labelText: translate('Remote ID'),
@@ -334,18 +340,27 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         },
                         icon: Icon(Icons.clear, color: MyTheme.darkGray)),
                   )),
-              SizedBox(
-                width: 60,
-                height: 60,
-                child: IconButton(
-                  icon: const Icon(Icons.arrow_forward,
-                      color: MyTheme.darkGray, size: 45),
-                  onPressed: onConnect,
-                ),
-              ),
-            ],
+            ]),
           ),
-        ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.arrow_forward_rounded),
+              label: Text(translate('Connect'),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w600)),
+              onPressed: onConnect,
+            ),
+          ),
+          if (isMobile)
+            TextButton.icon(
+              icon: const Icon(Icons.add_rounded),
+              label: Text(translate('Add device')),
+              onPressed: () => addDeviceDialog(context),
+            ).marginOnly(top: 4),
+        ]),
       ),
     );
     final child = Column(children: [

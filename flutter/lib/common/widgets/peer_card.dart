@@ -150,7 +150,7 @@ class _PeerCardState extends State<_PeerCard>
             decoration: BoxDecoration(
               color: str2color('${peer.id}${peer.platform}', 0x7f),
               borderRadius: isPortrait
-                  ? BorderRadius.circular(_tileRadius)
+                  ? BorderRadius.circular(14)
                   : BorderRadius.only(
                       topLeft: Radius.circular(_tileRadius),
                       bottomLeft: Radius.circular(_tileRadius),
@@ -174,7 +174,9 @@ class _PeerCardState extends State<_PeerCard>
         Expanded(
           child: Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.background,
+              color: isPortrait
+                  ? Colors.transparent
+                  : Theme.of(context).colorScheme.background,
               borderRadius: BorderRadius.only(
                 topRight: Radius.circular(_tileRadius),
                 bottomRight: Radius.circular(_tileRadius),

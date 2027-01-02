@@ -75,18 +75,24 @@ class HomePageState extends State<HomePage> {
         child: Scaffold(
           // backgroundColor: MyTheme.grayBg,
           appBar: AppBar(
-            centerTitle: true,
+            centerTitle: false,
             title: appTitle(),
             actions: _pages.elementAt(_selectedIndex).appBarActions,
           ),
           bottomNavigationBar: BottomNavigationBar(
             key: navigationBarKey,
             items: _pages
-                .map((page) =>
-                    BottomNavigationBarItem(icon: page.icon, label: page.title))
+                .map((page) => BottomNavigationBarItem(
+                    icon: _navIcon(page.icon, false),
+                    activeIcon: _navIcon(page.icon, true),
+                    label: page.title))
                 .toList(),
             currentIndex: _selectedIndex,
             type: BottomNavigationBarType.fixed,
+            backgroundColor: Theme.of(context).cardColor,
+            elevation: 0,
+            selectedFontSize: 12,
+            selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
             selectedItemColor: MyTheme.accent, //
             unselectedItemColor: MyTheme.darkGray,
             onTap: (index) => setState(() {
@@ -105,6 +111,16 @@ class HomePageState extends State<HomePage> {
           body: _pages.elementAt(_selectedIndex),
         ));
   }
+
+  Widget _navIcon(Widget icon, bool selected) => Container(
+        margin: const EdgeInsets.only(bottom: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+        decoration: BoxDecoration(
+          color: selected ? MyTheme.accent.withOpacity(0.12) : null,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: icon,
+      );
 
   Widget appTitle() {
     final currentUser = gFFI.chatModel.currentUser;
@@ -150,7 +166,9 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
-    return Text(bind.mainGetAppNameSync());
+    return Text(_selectedIndex == 0
+        ? bind.mainGetAppNameSync()
+        : _pages.elementAt(_selectedIndex).title);
   }
 }
 

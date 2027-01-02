@@ -369,6 +369,43 @@ class MyTheme {
     }),
   );
 
+  /// The softer look of the phone app: tinted page, flat rounded cards and a
+  /// header that blends into the page. Desktop themes are returned unchanged.
+  static ThemeData mobileTheme(ThemeData t) {
+    if (!isMobile) return t;
+    final light = t.brightness == Brightness.light;
+    final page = light ? const Color(0xFFF4F6FB) : const Color(0xFF111318);
+    final card = light ? Colors.white : const Color(0xFF1D2027);
+    final text = light ? const Color(0xFF1B1F2A) : Colors.white;
+    return t.copyWith(
+      scaffoldBackgroundColor: page,
+      cardColor: card,
+      cardTheme: t.cardTheme.copyWith(
+        color: card,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      appBarTheme: t.appBarTheme.copyWith(
+        backgroundColor: page,
+        foregroundColor: text,
+        elevation: 0,
+        shadowColor: Colors.transparent,
+        titleTextStyle:
+            TextStyle(fontSize: 21, fontWeight: FontWeight.w700, color: text),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          minimumSize: const Size(0, 44),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+    );
+  }
+
   static ThemeData lightTheme = ThemeData(
     // https://stackoverflow.com/questions/77537315/after-upgrading-to-flutter-3-16-the-app-bar-background-color-button-size-and
     useMaterial3: false,

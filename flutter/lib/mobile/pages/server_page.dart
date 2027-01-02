@@ -244,9 +244,11 @@ class ServiceNotRunningNotification extends StatelessWidget {
           children: [
             Text(translate("android_start_service_tip"),
                     style:
-                        const TextStyle(fontSize: 12, color: MyTheme.darkGray))
-                .marginOnly(bottom: 8),
-            ElevatedButton.icon(
+                        const TextStyle(fontSize: 14, color: MyTheme.darkGray))
+                .marginOnly(bottom: 14),
+            SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
                 icon: const Icon(Icons.play_arrow),
                 onPressed: () {
                   if (gFFI.userModel.userName.value.isEmpty &&
@@ -257,7 +259,7 @@ class ServiceNotRunningNotification extends StatelessWidget {
                     serverModel.toggleService();
                   }
                 },
-                label: Text(translate("Start service")))
+                label: Text(translate("Start service"))))
           ],
         ));
   }
@@ -312,16 +314,7 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
         borderRadius: BorderRadius.circular(20.0),
         child: SingleChildScrollView(
           child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
-                colors: [
-                  Color(0xffe242bc),
-                  Color(0xfff4727c),
-                ],
-              ),
-            ),
+            color: Theme.of(context).cardColor,
             padding: EdgeInsets.all(25.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -330,14 +323,13 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
                 Row(
                   children: [
                     Icon(
-                      Icons.warning_amber_sharp,
-                      color: Colors.white,
+                      Icons.warning_amber_rounded,
+                      color: Colors.red,
                     ),
                     SizedBox(width: 10),
                     Text(
                       translate("Warning"),
                       style: TextStyle(
-                        color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 20.0,
                       ),
@@ -345,29 +337,21 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
                   ],
                 ),
                 SizedBox(height: 20),
-                Center(
-                  child: Image.asset(
-                    'assets/scam.png',
-                    width: 180,
-                  ),
-                ),
-                SizedBox(height: 18),
                 Text(
                   translate("scam_title"),
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: 22.0,
+                    fontSize: 18.0,
+                    color: Colors.red,
                   ),
                 ),
                 SizedBox(height: 18),
                 Text(
                   "${translate("scam_text1")}\n\n${translate("scam_text2")}\n",
                   style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16.0,
+                    fontSize: 15.0,
+                    height: 1.4,
                   ),
                 ),
                 Row(
@@ -383,8 +367,6 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
                     Text(
                       translate("Don't show again"),
                       style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
                         fontSize: 15.0,
                       ),
                     ),
@@ -406,9 +388,6 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
                                       key: "show-scam-warning", value: "N");
                                 }
                               },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blueAccent,
-                        ),
                         child: Text(
                           isButtonLocked
                               ? "${translate("I Agree")} (${_countdown}s)"
@@ -425,13 +404,10 @@ class ScamWarningDialogState extends State<ScamWarningDialog> {
                     SizedBox(width: 15),
                     Container(
                       constraints: BoxConstraints(maxWidth: 150),
-                      child: ElevatedButton(
+                      child: TextButton(
                         onPressed: () {
                           Navigator.of(context).pop();
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blueAccent,
-                        ),
                         child: Text(
                           translate("Decline"),
                           style: TextStyle(
@@ -467,12 +443,8 @@ class ServerInfo extends StatelessWidget {
 
     const Color colorPositive = Colors.green;
     const Color colorNegative = Colors.red;
-    const double iconMarginRight = 15;
-    const double iconSize = 24;
-    const TextStyle textStyleHeading = TextStyle(
-        fontSize: 16.0, fontWeight: FontWeight.bold, color: Colors.grey);
-    const TextStyle textStyleValue =
-        TextStyle(fontSize: 25.0, fontWeight: FontWeight.bold);
+    const double iconMarginRight = 10;
+    const double iconSize = 20;
 
     void copyToClipboard(String value) {
       Clipboard.setData(ClipboardData(text: value));
@@ -495,7 +467,7 @@ class ServerInfo extends StatelessWidget {
         ]);
       } else {
         return Row(children: [
-          const Icon(Icons.check, color: colorPositive, size: iconSize)
+          const Icon(Icons.check_circle, color: colorPositive, size: iconSize)
               .marginOnly(right: iconMarginRight),
           Expanded(child: Text(translate('Ready')))
         ]);
@@ -504,63 +476,83 @@ class ServerInfo extends StatelessWidget {
 
     final showOneTime = serverModel.approveMode != 'click' &&
         serverModel.verificationMethod != kUsePermanentPassword;
+
+    Widget valueBox(String label, String value, List<Widget> actions) =>
+        Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.fromLTRB(16, 10, 6, 10),
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      style: const TextStyle(
+                          fontSize: 13, color: MyTheme.darkGray)),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(value,
+                        style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1)),
+                  ),
+                ],
+              ),
+            ),
+            ...actions,
+          ]),
+        );
+
     return PaddingCard(
         title: translate('Your Device'),
         child: Column(
-          // ID
           children: [
-            Row(children: [
-              const Icon(Icons.perm_identity,
-                      color: Colors.grey, size: iconSize)
-                  .marginOnly(right: iconMarginRight),
-              Text(
-                translate('ID'),
-                style: textStyleHeading,
-              )
-            ]),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text(
-                model.serverId.value.text,
-                style: textStyleValue,
-              ),
+            valueBox(translate('ID'), model.serverId.value.text, [
               IconButton(
-                  visualDensity: VisualDensity.compact,
-                  icon: Icon(Icons.copy_outlined),
+                  icon: const Icon(Icons.copy_outlined),
                   onPressed: () {
                     copyToClipboard(model.serverId.value.text.trim());
                   })
-            ]).marginOnly(left: 39, bottom: 10),
-            // Password
-            Row(children: [
-              const Icon(Icons.lock_outline, color: Colors.grey, size: iconSize)
-                  .marginOnly(right: iconMarginRight),
-              Text(
-                translate('One-time Password'),
-                style: textStyleHeading,
-              )
             ]),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text(
-                !showOneTime ? '-' : model.serverPasswd.value.text,
-                style: textStyleValue,
+            valueBox(translate('One-time Password'),
+                !showOneTime ? '-' : model.serverPasswd.value.text, [
+              if (showOneTime) ...[
+                IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: () => bind.mainUpdateTemporaryPassword()),
+                IconButton(
+                    icon: const Icon(Icons.copy_outlined),
+                    onPressed: () {
+                      copyToClipboard(model.serverPasswd.value.text.trim());
+                    })
+              ]
+            ]),
+            if (serverModel.approveMode != 'click' &&
+                !isChangePermanentPasswordDisabled())
+              SizedBox(
+                width: double.infinity,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.key_rounded),
+                  label: Text(translate('Set permanent password')),
+                  onPressed: () => setPasswordDialog(notEmptyCallback: () {
+                    // One-time-only mode would refuse the new password.
+                    if (serverModel.verificationMethod ==
+                        kUseTemporaryPassword) {
+                      bind.mainSetOption(
+                          key: kOptionVerificationMethod,
+                          value: kUseBothPasswords);
+                      gFFI.serverModel.updatePasswordModel();
+                    }
+                  }),
+                ),
               ),
-              !showOneTime
-                  ? SizedBox.shrink()
-                  : Row(children: [
-                      IconButton(
-                          visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.refresh),
-                          onPressed: () => bind.mainUpdateTemporaryPassword()),
-                      IconButton(
-                          visualDensity: VisualDensity.compact,
-                          icon: Icon(Icons.copy_outlined),
-                          onPressed: () {
-                            copyToClipboard(
-                                model.serverPasswd.value.text.trim());
-                          })
-                    ])
-            ]).marginOnly(left: 40, bottom: 15),
-            ConnectionStateNotification()
+            ConnectionStateNotification().marginOnly(top: 4, left: 4)
           ],
         ));
   }
@@ -890,10 +882,7 @@ class PaddingCard extends StatelessWidget {
     return SizedBox(
         width: double.maxFinite,
         child: Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(13),
-          ),
-          margin: const EdgeInsets.fromLTRB(12.0, 10.0, 12.0, 0),
+          margin: const EdgeInsets.fromLTRB(14.0, 10.0, 14.0, 0),
           child: Padding(
             padding:
                 const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
